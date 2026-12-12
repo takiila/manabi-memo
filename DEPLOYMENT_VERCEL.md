@@ -17,13 +17,13 @@ R2 Standardには月10 GBのストレージ無料枠と無料のインターネ�
 ## 1. GitHub
 
 1. `takiila/manabi-memo` repositoryを使用する。portfolio公開と本番アプリの利用者データは分離し、secretや実データをGitへ含めない。
-2. `main`をpushする。
+2. PRの検査とPreviewを確認してから `main` に統合する。統合後は本番に自動反映される。
 3. `.env.local`、`.data`、`.next`、`node_modules`、`public/sw.js`が追跡されていないことを確認する。
 
 ## 2. Vercel
 
 1. GitHub repositoryをVercelへImportする。
-2. Framework PresetはNext.js、Build Commandは `npm run build` を使う。
+2. Framework PresetはNext.js、Build Commandはリポジトリの vercel.json に従う。
 3. Hobbyプランを個人・非商用用途で使用する。
 4. PDFには次節のCloudflare R2を使用する。Vercel StorageのBlobは接続しない。
 
@@ -31,7 +31,7 @@ R2 Standardには月10 GBのストレージ無料枠と無料のインターネ�
 
 1. CloudflareでR2を有効化し、Standard storage classのprivate bucketを1つ作る。
 2. Object Read & Write権限をそのbucketだけに付与したAPI tokenを作る。
-3. VercelのProduction・Previewへ次を設定する。値はGitへ保存しない。
+3. R2を利用する場合に限りProductionへ次を設定する。Previewの検証には専用の非本番環境を使う。値はGitへ保存しない。
 
 ```dotenv
 S3_BUCKET=作成したbucket名
@@ -81,7 +81,7 @@ ALLOWED_ACCOUNT_EMAILS=user1@example.com,user2@example.com,user3@example.com
 
 初回デプロイ後、Firebase AuthenticationのAuthorized domainsへ生成された `*.vercel.app` ドメインを追加します。GoogleログインとEmail/Passwordを有効にし、メール確認済み利用者だけが同期できることを確認します。
 
-`ALLOWED_ACCOUNT_EMAILS` には利用する2〜3人だけをカンマ区切りで指定します。許可リスト外のFirebaseユーザーは同期API、Campus、共有カレンダーへ403で拒否されます。共有カレンダーは2人以上を設定した場合だけ有効です。各自が自分のアカウントをPC・スマートフォンの両方で使います。
+`ALLOWED_ACCOUNT_EMAILS` には利用する2〜3人だけをカンマ区切りで指定します。Vercelでは未設定・空欄の場合もアクセスを拒否します。許可リスト外のFirebaseユーザーは同期API、Campus、共有カレンダーへ403で拒否されます。共有カレンダーは2人以上を設定した場合だけ有効です。各自が自分のアカウントをPC・スマートフォンの両方で使います。
 
 ## 6. その他の本番環境変数
 
@@ -107,7 +107,7 @@ TRUST_CHATGPT_AUTH_HEADERS=false
 7. 5 MB超と75 MB付近のPDFを同期し、Functionの4.5 MB上限を回避できることを確認する。
 8. スマートフォンをオフラインにし、既存ノート・PDFの表示と編集保存、共有カレンダーの最終取得内容の表示を確認する。共有カレンダーはオンライン復帰後に変更し、個人データは明示同期する。
 9. 同一アカウントでPC・スマートフォンを別々に編集し、revision競合を自動上書きせず選択画面で扱えることを確認する。
-10. `main`へ更新をpushし、PC・スマートフォンに更新通知が出て新しい版へ切り替わることを確認する。
+10. 検査済みのPRを統合し、PC・スマートフォンに更新通知が出て新しい版へ切り替わることを確認する。
 11. 発行から5分を過ぎた署名URLと、署名を外したR2 URLがPDFを返さないことを確認する。
 
 ## 公式資料

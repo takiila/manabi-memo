@@ -8,7 +8,8 @@ export function parseAllowedAccountEmails(value: string | undefined) {
 
 export function accountEmailAllowed(email: string) {
   const allowed = parseAllowedAccountEmails(process.env.ALLOWED_ACCOUNT_EMAILS);
-  return allowed.length === 0 || (allowed.length <= 3 && allowed.includes(email.trim().toLocaleLowerCase("en-US")));
+  if (!allowed.length) return process.env.VERCEL !== "1";
+  return allowed.length <= 3 && allowed.includes(email.trim().toLocaleLowerCase("en-US"));
 }
 
 export function allowedAccountConfigurationValid(value: string | undefined) {
