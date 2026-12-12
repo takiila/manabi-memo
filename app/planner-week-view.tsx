@@ -39,24 +39,34 @@ export function PlannerWeekView({ entries, selectedDay, mode, onDay, onOpen }: {
 }) {
   const dates = datesInWeek(selectedDay);
   const lists = dates.map(date => calendarDayEntries(entries, date));
+  const timedDays = mode === 'week' ? lists.map((list, index) => layoutTimedWeekEntries(list, dates[index])) : [];
+  // Keep all three grids aligned while widening only crowded days.
+  const dayWidths = timedDays.map(day => {
+    const lanes = day.reduce((max, item) => Math.max(max, item.laneCount), 1);
+    return Math.max(140, lanes * 96);
+  });
+  const grid = {
+    gridTemplateColumns: `64px ${dayWidths.map(width => `minmax(${width}px, 1fr)`).join(' ')}`,
+    minWidth: dayWidths.reduce((sum, width) => sum + width, 64),
+  };
   return <div className="planner-week-scroll" aria-label={mode === 'week' ? '週間スケジュール' : '大学時間割'}>
     {mode === 'week' ? <>
-      <div className="planner-week-head">
+      <div className="planner-week-head" style={grid}>
         <span>時刻</span>{dates.map((date, index) => <button type="button" key={date} aria-pressed={date === selectedDay} onClick={() => onDay(date)}>{DAYS[index]}<small>{date.slice(5)}</small></button>)}
       </div>
-      <div className="planner-week-untimed">
+      <div className="planner-week-untimed" style={grid}>
         <small>終日・時刻未設定</small>{lists.map((list, index) => <div key={dates[index]}>{list.filter(entry => !timedRange(entry, dates[index])).map(entry => <EntryLabel key={entry.id} entry={entry} onOpen={onOpen} />)}</div>)}
       </div>
-      <div className="planner-week-hours">
+      <div className="planner-week-hours" style={grid}>
         <div className="planner-week-gutter">
           {Array.from({ length: WEEK_LAST_HOUR - WEEK_FIRST_HOUR }, (_, index) => <small key={index} style={{ top: index * WEEK_HOUR_HEIGHT }}>{String(index + WEEK_FIRST_HOUR).padStart(2, '0')}:00</small>)}
         </div>
-        {lists.map((list, index) => <div className="planner-week-time-column" key={dates[index]} style={{ height: (WEEK_LAST_HOUR - WEEK_FIRST_HOUR) * WEEK_HOUR_HEIGHT }}>
-          {layoutTimedWeekEntries(list, dates[index]).map(({ entry, start, end, lane, laneCount }) => (
+        {timedDays.map((day, index) => <div className="planner-week-time-column" key={dates[index]} style={{ height: (WEEK_LAST_HOUR - WEEK_FIRST_HOUR) * WEEK_HOUR_HEIGHT }}>
+          {day.map(({ entry, start, end, lane, laneCount }) => (
             <div key={entry.id} className="planner-week-timed" data-lane={lane} data-lane-count={laneCount}
               style={{
                 top: (start - WEEK_FIRST_HOUR * 60) / 60 * WEEK_HOUR_HEIGHT,
-                height: Math.max(28, (end - start) / 60 * WEEK_HOUR_HEIGHT),
+                height: Math.max(36, (end - start) / 60 * WEEK_HOUR_HEIGHT),
                 left: `calc(${lane * 100 / laneCount}% + 2px)`,
                 width: `calc(${100 / laneCount}% - 4px)`,
               }}>

@@ -1,7 +1,7 @@
 "use client";
 
-import { getApp, getApps, initializeApp } from "firebase/app";
-import { loadPublicAuthConfig } from "./firebase-config-client";
+import { getApp, getApps, initializeApp } from "@firebase/app";
+import { createAuthLoader } from "./firebase-config-client";
 import {
   browserLocalPersistence,
   createUserWithEmailAndPassword,
@@ -16,28 +16,15 @@ import {
   signOut,
   type Auth,
   type User,
-} from "firebase/auth";
+} from "@firebase/auth";
 
-let authPromise: Promise<Auth | null> | null = null;
-
-export async function firebaseAuth(): Promise<Auth | null> {
-  if (!authPromise) {
-    // Cache intentional "disabled" or successful auth, but never cache transient failures.
-    authPromise = (async () => {
-      const result = await loadPublicAuthConfig();
-      if (!result.enabled || !result.config) return null;
-      const app = getApps().length ? getApp() : initializeApp(result.config);
-      const auth = getAuth(app);
-      auth.languageCode = "ja";
-      await setPersistence(auth, browserLocalPersistence);
-      return auth;
-    })().catch(cause => {
-      authPromise = null;
-      throw cause;
-    });
-  }
-  return authPromise;
-}
+export const firebaseAuth = createAuthLoader<Auth>(async config => {
+  const app = getApps().length ? getApp() : initializeApp(config);
+  const auth = getAuth(app);
+  auth.languageCode = "ja";
+  await setPersistence(auth, browserLocalPersistence);
+  return auth;
+});
 
 export async function observeFirebaseUser(callback: (user: User | null, enabled: boolean) => void) {
   const auth = await firebaseAuth();

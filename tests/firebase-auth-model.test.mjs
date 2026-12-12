@@ -64,3 +64,36 @@ test("認証設定の要求が応答しない場合は有限時間でタイム�
   });
   await assert.rejects(() => loadPublicAuthConfig(never, 15), err => err.reason === "timeout");
 });
+
+test("認証設定の本文取得中の切断と遅延をJSON不正と区別し、中断非対応でも終了する", {timeout: 2000}, async () => {
+  const { loadPublicAuthConfig } = await import("../app/firebase-config-client.ts");
+  const stalled = () => new Promise(() => {});
+  const body = json => async () => ({ ok: true, json });
+  await assert.rejects(loadPublicAuthConfig(body(async () => { throw new TypeError("offline"); })), { reason: "network" });
+  await assert.rejects(loadPublicAuthConfig(body(stalled), 20), { reason: "timeout" });
+  await assert.rejects(loadPublicAuthConfig(stalled, 20), { reason: "timeout" });
+});
+
+test("認証設定の通信失敗、SDK失敗、永続化の停止後も再試行でき、遅延した結果を採用しない", {timeout: 2000}, async () => {
+  const { createAuthLoader } = await import("../app/firebase-config-client.ts");
+  let attempts = 0;
+  let late;
+  const load = createAuthLoader(async config => {
+    assert.equal(config.projectId, "example");
+    if (attempts === 2) throw new Error("SDK failure");
+    if (attempts === 3) return new Promise(resolve => { late = resolve; });
+    return "ready";
+  }, async () => {
+    if (++attempts === 1) throw new TypeError("offline");
+    return Response.json({ enabled: true, config: {
+      apiKey: "test", appId: "test", authDomain: "example.test", projectId: "example",
+    } });
+  }, 25);
+  await assert.rejects(load(), { reason: "network" });
+  await assert.rejects(load(), /SDK failure/);
+  await assert.rejects(load(), { reason: "sdk-timeout" });
+  assert.deepEqual(await Promise.all([load(), load()]), ["ready", "ready"]);
+  late("stale");
+  assert.equal(await load(), "ready");
+  assert.equal(attempts, 4);
+});

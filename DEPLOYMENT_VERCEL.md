@@ -122,3 +122,9 @@ TRUST_CHATGPT_AUTH_HEADERS=false
 - [Vercel Blob使用量と料金](https://vercel.com/docs/vercel-blob/usage-and-pricing)
 - [Neon料金](https://neon.com/pricing)
 - [Firebase AuthenticationのAuthorized domains](https://firebase.google.com/docs/auth/faq-and-troubleshooting)
+
+## リリース前の検証
+
+本番の追跡先は main。PRで Node 22 / 24 の verify と audit の成功を確認し、検証後に差分が増えた場合は再検査する。Vercelでも lint と型検査を含むビルドを通す。反映後は main と Production の SHA、配信先の応答、認証設定を確認する。Preview には本番用の DB や秘密値を複製しない。認証済み端末間の受入には分離したテスト環境を使用する。
+
+Firebase は利用する app と auth のみを同じ SDK リリースの組で更新する。不要な Firestore の gRPC を含めない。@vercel/cli-config が固定する zod は修正版に限定して上書きしており、上流の固定解除時に再評価する。更新時は npm ci、npm audit --omit=dev、npm audit、npm run test:all を実行する。

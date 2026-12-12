@@ -41,7 +41,7 @@ export async function getFirebaseAccountIdentity(request: Request): Promise<Acco
 }
 
 export async function getLegacyChatGPTAccountIdentity(): Promise<AccountIdentity | null> {
-  if (process.env.TRUST_CHATGPT_AUTH_HEADERS !== "true") return null;
+  if (process.env.VERCEL === "1" || process.env.TRUST_CHATGPT_AUTH_HEADERS !== "true") return null;
   const user = await getChatGPTUser();
   if (!user) return null;
   const legacyKey = await sha256(user.email.trim().toLocaleLowerCase("en-US"));

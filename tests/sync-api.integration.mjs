@@ -22,6 +22,7 @@ const server = spawn(process.execPath, [nextBin, "start", "--hostname", "127.0.0
   env: {
     ...process.env,
     TRUST_CHATGPT_AUTH_HEADERS: "true",
+    BLOB_READ_WRITE_TOKEN: "", BLOB_STORE_ID: "", S3_BUCKET: "", SYNC_PDF_MODE: "", VERCEL: "0",
     DATABASE_URL: `sqlite:${databasePath}`,
     LOCAL_FILE_STORE: objectPath,
     FIREBASE_API_KEY: "",

@@ -187,13 +187,17 @@ test('週間タイムラインの重複予定は別々の操作領域を持ち�
   const entries = [
     { id:'a', title:'講義のあとに打ち合わせ',kind:'event',at:'2026-10-12T13:00',end:'2026-10-12T14:00',time:'13:00',done:false,sourceId:'a',detail:'' },
     { id:'b', title:'13時15分の予定',kind:'event',at:'2026-10-12T13:15',end:'2026-10-12T14:15',time:'13:15',done:false,sourceId:'b',detail:'' },
-    { id:'c', title:'短い確認',kind:'event',at:'2026-10-12T13:20',end:'2026-10-12T13:25',time:'13:20',done:false,sourceId:'c',detail:'' },
+    { id:'c', title:'短い確認',kind:'work',todoId:'todo-c',at:'2026-10-12T13:20',end:'2026-10-12T13:25',time:'13:20',done:false,sourceId:'c',detail:'' },
   ];
   const clicked=[];
   const view = mount(h(PlannerWeekView,{ entries,selectedDay:'2026-10-12',mode:'week',onDay:noop,onOpen: entry=>clicked.push(entry.id) }));
   try {
     const chips=[...view.host.querySelectorAll('.planner-week-timed')];
     assert.equal(chips.length,3);
+    const tracks = ['head','untimed','hours'].map(name => view.host.querySelector('.planner-week-' + name).style.gridTemplateColumns);
+    assert.ok(tracks.every(track => track === tracks[0]));
+    assert.match(tracks[0], /^64px minmax\(288px, 1fr\) minmax\(140px, 1fr\)/);
+    assert.ok(chips.every(chip => parseFloat(chip.style.height) >= 36));
     assert.deepEqual(chips.map(el=>el.getAttribute('data-lane')),['0','1','2']);
     assert.ok(chips.every(el=>el.getAttribute('data-lane-count')==='3'));
     for(const chip of chips) {

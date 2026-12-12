@@ -16,7 +16,7 @@ const directory = await mkdtemp(path.join(tmpdir(), "manabi-reference-test-"));
 const origin = `http://127.0.0.1:${port}`;
 const logs = [];
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-  env: { ...process.env, DATABASE_URL: path.join(directory, "test.sqlite"), LOCAL_FILE_STORE: path.join(directory, "objects"), SYNC_PDF_MODE: "references", MANABI_MCP_ENABLED:"true", MANABI_MCP_ORIGIN:"https://app.example.test", MANABI_MCP_CLIENT_ID:"test-client", MANABI_MCP_REDIRECT_URI:"https://chatgpt.com/connector_platform_oauth_redirect", MANABI_MCP_CLIENT_SECRET:"", FIREBASE_PROJECT_ID:"test-project", TRUST_CHATGPT_AUTH_HEADERS: "true", ALLOWED_ACCOUNT_EMAILS: "owner@example.test,other@example.test", BLOB_READ_WRITE_TOKEN: "", BLOB_STORE_ID: "", S3_BUCKET: "" },
+  env: { ...process.env, VERCEL: "0", DATABASE_URL: path.join(directory, "test.sqlite"), LOCAL_FILE_STORE: path.join(directory, "objects"), SYNC_PDF_MODE: "references", MANABI_MCP_ENABLED:"true", MANABI_MCP_ORIGIN:"https://app.example.test", MANABI_MCP_CLIENT_ID:"test-client", MANABI_MCP_REDIRECT_URI:"https://chatgpt.com/connector_platform_oauth_redirect", MANABI_MCP_CLIENT_SECRET:"", FIREBASE_PROJECT_ID:"test-project", TRUST_CHATGPT_AUTH_HEADERS: "true", ALLOWED_ACCOUNT_EMAILS: "owner@example.test,other@example.test", BLOB_READ_WRITE_TOKEN: "", BLOB_STORE_ID: "", S3_BUCKET: "" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 server.stdout.on("data", (chunk) => logs.push(String(chunk)));
