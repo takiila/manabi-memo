@@ -35,7 +35,7 @@
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "@firebase/app": "0.16.2",
-    "@firebase/auth": "1.13.6"
+    "@firebase/auth": "1.13.12"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.2.1",
